@@ -1,0 +1,86 @@
+# Label-flipping (LF) certificate sweep: co-training (label propagation) +
+# label self-training. Add and run from the repository root with SEML:
+#   seml label_ct_st_w_labelprop add config/label/CT_ST_w_labelprop.yaml
+#   seml label_ct_st_w_labelprop start --local   # drop --local to submit to Slurm
+seml:
+  executable: experiments/main.py
+  name: label_ct_st_w_labelprop
+  output_dir: logs/label_ct_st_w_labelprop
+  project_root_dir: ../..
+
+slurm:
+  - experiments_per_job: 4
+    sbatch_options:
+      mem: 16G          # memory
+      cpus-per-task: 8  # num cores
+      time: 0-4:00      # max time, D-HH:MM
+      # gres: gpu:1     # uncomment + set hparams.device=cuda for GPU
+
+fixed:
+  certificate: lf       # selects st_gpa.pipelines.run_label_flipping
+  hparams:
+    lr: 0.01            # learning rate
+    wd: 0.0005          # weight decay
+    epochs: 200         # training epochs
+    patience: 200       # no early stopping
+
+    hidden: 8           # hidden channels
+    dropout: 0.5        # dropout probability
+
+    no_val: False       # False = keep best-epoch logits, True = last epoch
+    val_size: 0.5       # fraction of training labels held out to pick the best epoch
+
+    # Per-run model seeds are drawn from this base seed with Python's random
+    # (randint(0, 2**32)); base 123456 with repetition 3 reproduces the paper's
+    # fixed seeds 3410457496, 330924253, 1153299222.
+    seed: 123456        # base seed for the per-run seed draw
+    repetition: 3       # number of runs to average over
+
+# comment/uncomment options before submitting
+grid:
+  hparams.dataset:
+    type: choice
+    options:
+      - CoraML
+      # - Cora
+      # - CiteSeer
+      # - PubMed
+
+  hparams.arch:
+    type: choice
+    options:
+      - GCN
+      # - APPNP
+      # - GAT
+
+  # number of partitions
+  hparams.k:
+    type: choice
+    options:
+      # - 1
+      - 40
+      - 60
+      - 80
+      - 100
+
+  # number of pseudo-labels added per class (co-training and self-training)
+  hparams.t:
+    type: choice
+    options:
+      # - 1
+      # - 10
+      - 50
+      # - 100
+      # - 200
+      # - 600
+
+  # (1 - teleport probability) in label propagation
+  hparams.alpha:
+    type: choice
+    options:
+      # - 1.0
+      # - 0.99
+      - 0.9
+      # - 0.7
+      # - 0.4
+      # - 0.1

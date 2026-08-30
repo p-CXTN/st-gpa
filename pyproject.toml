@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "st-gpa"
+version = "0.1.0"
+description = "deep Self-Training Graph Partition Aggregation: certifying GNNs against label and structure poisoning"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Lukas Gosch" },
+    { name = "Xichuan Chen" },
+    { name = "Yan Scholten" },
+    { name = "Stephan Guennemann" },
+]
+license = { text = "MIT" }
+dependencies = [
+    "torch>=2.0",
+    "torch-geometric>=2.5",
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "networkx",
+    "pandas",
+    "pyyaml",
+    "matplotlib",
+]
+
+[project.scripts]
+st-gpa = "st_gpa.run:main"
+
+[project.optional-dependencies]
+# Companion PyG sparse ops -- install wheels matching your torch build, e.g.:
+#   pip install torch-sparse torch-scatter -f https://data.pyg.org/whl/torch-2.9.0+cpu.html
+experiments = ["seml", "wandb"]   # author's SEML/Slurm reproduction path
+notebooks = ["ipykernel", "seaborn"]  # for the LF / SP / LF&SP walkthrough notebooks
+arxiv = ["ogb"]                    # ogbn-arxiv (planned dataset)
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+include = ["st_gpa*"]

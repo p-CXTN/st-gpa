@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Envs
+.venv/
+venv/
+.env
+
+# Generated / downloaded artifacts (NOT the curated datasets in data/)
+logs/
+outputs/
+results/
+checkpoints/
+wandb/
+**/raw/          # PyG auto-download caches
+**/processed/    # PyG processed caches
+*.pth
+*.pt
+*.ckpt
+*.pkl
+
+# NOTE: data/**/*.npz are curated preprocessed datasets (Cora-ML, Planetoid) and ARE
+# tracked on purpose -- they are crucial inputs to reproduce results. Do NOT ignore them.
+# (We intentionally do not blanket-ignore data/, *.npz, or *.npy.)
+
+# C++ build (tools/self_training, if ported)
+build/
+*.o
+*.obj
+*.exe
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

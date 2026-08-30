@@ -1,0 +1,76 @@
+# Structure-poisoning (SP) certificate sweep: synthetic-edge self-training via the
+# C++ link-prediction helper (build it first, see README; without it the edge round
+# is skipped and only the clean certificate is produced). Run from the repo root:
+#   seml structure_lp add config/structure/LP.yaml
+#   seml structure_lp start --local   # drop --local to submit to Slurm
+seml:
+  executable: experiments/main.py
+  name: structure_lp
+  output_dir: logs/structure_lp
+  project_root_dir: ../..
+
+slurm:
+  - experiments_per_job: 4
+    sbatch_options:
+      mem: 16G          # memory
+      cpus-per-task: 8  # num cores
+      time: 0-8:00      # max time, D-HH:MM
+      # gres: gpu:1     # uncomment + set hparams.device=cuda for GPU
+
+fixed:
+  certificate: sp       # selects st_gpa.pipelines.run_structure
+  hparams:
+    lr: 0.01            # learning rate
+    wd: 0.0005          # weight decay
+    epochs: 200         # training epochs
+    patience: 200       # no early stopping
+
+    hidden: 8           # hidden channels
+    dropout: 0.5        # dropout probability
+
+    no_val: False       # False = keep best-epoch logits, True = last epoch
+    val_size: 0.5       # fraction of training labels held out to pick the best epoch
+
+    # Per-run model seeds are drawn from this base seed with Python's random
+    # (randint(0, 2**32)); base 123456 with repetition 3 reproduces the paper's
+    # fixed seeds 3410457496, 330924253, 1153299222.
+    seed: 123456        # base seed for the per-run seed draw
+    repetition: 3       # number of runs to average over
+
+# comment/uncomment options before submitting
+grid:
+  hparams.dataset:
+    type: choice
+    options:
+      - CoraML
+      # - Cora
+      # - CiteSeer
+      # - PubMed
+
+  hparams.arch:
+    type: choice
+    options:
+      - GCN
+      # - APPNP
+      # - GAT
+
+  # number of partitions
+  hparams.k:
+    type: choice
+    options:
+      # - 1
+      - 100
+      - 200
+      - 400
+      - 800
+      # - 1200
+      # - 1600
+
+  # synthetic edges added per partition, as a multiple of the edge count
+  hparams.epsilon:
+    type: choice
+    options:
+      # - 1.0
+      - 3.0
+      # - 8.0
+      # - 12.0
